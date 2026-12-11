@@ -49,5 +49,5 @@ npm run android
 
 ## Licenza
 
-MIT. yt-dlp, FFmpeg e youtubedl-android hanno le loro licenze.
+MIT. yt-dlp, FFmpeg, QuickJS e youtubedl-android hanno le loro licenze.
 Scarica solo contenuti che hai il diritto di scaricare.

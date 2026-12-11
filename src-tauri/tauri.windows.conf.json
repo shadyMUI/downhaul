@@ -4,7 +4,8 @@
     "targets": ["nsis"],
     "resources": {
       "resources/yt-dlp.exe": "binaries/yt-dlp.exe",
-      "resources/ffmpeg.exe": "binaries/ffmpeg.exe"
+      "resources/ffmpeg.exe": "binaries/ffmpeg.exe",
+      "resources/qjs.exe": "binaries/qjs.exe"
     },
     "windows": {
       "nsis": {

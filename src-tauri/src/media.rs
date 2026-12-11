@@ -275,9 +275,19 @@ async fn binary() -> Result<PathBuf, String> {
         .cloned()
 }
 
+/// QuickJS next to yt-dlp: YouTube needs a JavaScript runtime for some videos.
+fn js_runtime(command: &mut Command, binary: &std::path::Path) {
+    let qjs = if cfg!(windows) { "qjs.exe" } else { "qjs" };
+    if binary.with_file_name(qjs).is_file() {
+        command.arg("--js-runtimes").arg("quickjs");
+    }
+}
+
 /// The `--dump-single-json` reply for a link.
 async fn read(url: &str) -> Result<String, String> {
-    let mut command = Command::new(binary().await?);
+    let binary = binary().await?;
+    let mut command = Command::new(&binary);
+    js_runtime(&mut command, &binary);
     no_window(&mut command);
     command
         .arg("--dump-single-json")
@@ -582,6 +592,7 @@ async fn run(
     let template = PathBuf::from(&task.output_path).with_extension("%(ext)s");
 
     let mut command = Command::new(&binary);
+    js_runtime(&mut command, &binary);
     no_window(&mut command);
     command
         .arg("-f")

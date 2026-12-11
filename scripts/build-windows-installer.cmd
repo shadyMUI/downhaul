@@ -1,6 +1,6 @@
 @echo off
-rem Build the Windows installer with yt-dlp and ffmpeg inside.
-rem The two binaries must be in src-tauri\resources.
+rem Build the Windows installer with yt-dlp, ffmpeg and QuickJS inside.
+rem The three binaries must be in src-tauri\resources.
 setlocal
 cd /d "%~dp0.."
 
@@ -18,6 +18,18 @@ if not exist "src-tauri\resources\ffmpeg.exe" (
   ) else (
     echo Put ffmpeg.exe in src-tauri\resources first. 1>&2
     exit /b 1
+  )
+)
+if not exist "src-tauri\resources\qjs.exe" (
+  if exist "dist\Downhaul\qjs.exe" (
+    copy /y "dist\Downhaul\qjs.exe" "src-tauri\resources\qjs.exe" >nul
+  ) else (
+    echo Downloading QuickJS 0.18.0...
+    curl -L -o "src-tauri\resources\qjs.exe" "https://github.com/quickjs-ng/quickjs/releases/download/v0.18.0/qjs-windows-x86_64.exe"
+    if errorlevel 1 (
+      echo Put qjs.exe in src-tauri\resources first. 1>&2
+      exit /b 1
+    )
   )
 )
 

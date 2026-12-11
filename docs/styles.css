@@ -78,7 +78,11 @@ h3 {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Specular highlight: the rim light computed in glass.js. */
+/* The filter paints the rim light in Chromium; this is the fallback. */
+html.glass-refracts .glass::after {
+  display: none;
+}
+
 .glass::after {
   content: "";
   position: absolute;
@@ -189,8 +193,8 @@ h3 {
 }
 
 .nav {
-  --glass-bezel: 18;
-  --glass-thickness: 16;
+  --glass-bezel: 12;
+  --glass-thickness: 15;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -266,8 +270,8 @@ h3 {
 }
 
 .button.glass {
-  --glass-bezel: 22;
-  --glass-thickness: 20;
+  --glass-bezel: 14;
+  --glass-thickness: 18;
   color: #fff;
 }
 
@@ -573,8 +577,8 @@ h3 {
 }
 
 .segmented-thumb {
-  --glass-bezel: 14;
-  --glass-thickness: 22;
+  --glass-bezel: 8;
+  --glass-thickness: 18;
   --glass-tint: rgba(255, 255, 255, 0.55);
   --glass-edge: rgba(255, 255, 255, 0.8);
   --glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);

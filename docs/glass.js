@@ -10,11 +10,12 @@
  * 2. For every point of the bezel a vertical ray enters the glass and bends
  *    with Snell's law (air n = 1, glass n = 1.5). How far it lands from where
  *    it would land without glass is the displacement.
- * 3. The displacement field goes into an image (red = x, green = y, 128 = no
- *    move) that an SVG feDisplacementMap applies to the page behind the
- *    element through `backdrop-filter: url(#filter)`.
- * 4. A rim light, strongest where the edge faces the light, is drawn into a
- *    second image: the specular highlight.
+ * 3. The field is normalised by its maximum and stored in an image (red = x,
+ *    green = y, 128 = no move). `feDisplacementMap` then uses that maximum as
+ *    its `scale`, so the pixels move by the computed amount, in px.
+ * 4. A rim light, strongest where the edge faces the light, becomes a second
+ *    image. `feBlend` lays it over the refracted backdrop, and the whole
+ *    filter runs as `backdrop-filter: url(#filter)` on the element.
  *
  * Method after Chris Feijoo, "Liquid Glass in the Browser: Refraction with
  * CSS and SVG" (kube.io). SVG filters in backdrop-filter work in Chromium
@@ -107,7 +108,7 @@
             // Rim light: the edge catches the light on both sides of its axis.
             const facing = Math.abs(nx * lx + ny * ly);
             const falloff = Math.pow(1 - d / rim, 1.6);
-            alpha = Math.pow(facing, 1.5) * falloff * 0.95 + falloff * 0.12;
+            alpha = Math.pow(facing, 1.5) * falloff * 0.78 + falloff * 0.1;
           }
         }
         map.data[index] = 128 + dx * 127;
@@ -120,7 +121,8 @@
         shine.data[index + 3] = Math.min(alpha, 1) * 255;
       }
     }
-    return { map: toUrl(map), shine: toUrl(shine), scale: peak * 2 };
+    // Scale is the largest displacement in px: the map is normalised by it.
+    return { map: toUrl(map), shine: toUrl(shine), scale: peak };
   }
 
   function toUrl(image) {
@@ -181,6 +183,7 @@
       this.size = key;
 
       const { map, shine, scale } = render(w, h, options);
+      // The CSS fallback draws the highlight itself; the filter does it here.
       this.element.style.setProperty("--glass-specular", `url("${shine}")`);
       if (!refracts) return;
 
@@ -211,12 +214,30 @@
         xChannelSelector: "R", yChannelSelector: "G", result: "bent",
       })) displace.setAttribute(name, value);
 
+      const rim = document.createElementNS(SVG_NS, "feImage");
+      for (const [name, value] of Object.entries({
+        href: shine, x: 0, y: 0, width: w, height: h,
+        preserveAspectRatio: "none", result: "rim",
+      })) rim.setAttribute(name, value);
+
+      // A soft rim: a hard line reads as a border, not as light.
+      const rimBlur = document.createElementNS(SVG_NS, "feGaussianBlur");
+      rimBlur.setAttribute("in", "rim");
+      rimBlur.setAttribute("stdDeviation", "0.6");
+      rimBlur.setAttribute("result", "rimSoft");
+
+      const lit = document.createElementNS(SVG_NS, "feBlend");
+      lit.setAttribute("in", "bent");
+      lit.setAttribute("in2", "rimSoft");
+      lit.setAttribute("mode", "screen");
+      lit.setAttribute("result", "lit");
+
       const vibrancy = document.createElementNS(SVG_NS, "feColorMatrix");
-      vibrancy.setAttribute("in", "bent");
+      vibrancy.setAttribute("in", "lit");
       vibrancy.setAttribute("type", "saturate");
       vibrancy.setAttribute("values", options.saturate);
 
-      filter.append(image, blur, displace, vibrancy);
+      filter.append(image, blur, displace, rim, rimBlur, lit, vibrancy);
       defs.append(filter);
       this.filter = filter;
       this.displace = displace;

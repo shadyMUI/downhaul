@@ -3,7 +3,7 @@
 Downloader per Windows e Android. Qualità reale fino al 4K, solo audio fino a
 320 kbps, pausa e ripresa. Basato su [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
-- **Windows 10 e 11 (x64)**: [Downhaul-windows-x64.zip](https://github.com/shadyMUI/downhaul/releases/latest/download/Downhaul-windows-x64.zip) — estrai la cartella e apri `Downhaul.exe`. yt-dlp e ffmpeg sono inclusi.
+- **Windows 10 e 11 (x64)**: [Downhaul-windows-x64-setup.exe](https://github.com/shadyMUI/downhaul/releases/latest/download/Downhaul-windows-x64-setup.exe) — scarica e apri l'installer. yt-dlp e ffmpeg sono già dentro.
 - **Android 7 o successivo (arm64)**: [Downhaul-android-arm64.apk](https://github.com/shadyMUI/downhaul/releases/latest/download/Downhaul-android-arm64.apk) — apri l'APK e consenti l'installazione da questa fonte.
 
 Sito: <https://shadymui.github.io/downhaul/>
@@ -36,6 +36,9 @@ Serve Rust, Node.js e, per Android, Android SDK e NDK.
 ```sh
 # desktop
 cmd //c "scripts\cargo-msvc.cmd build --release --manifest-path src-tauri\Cargo.toml"
+
+# installer Windows (yt-dlp.exe e ffmpeg.exe vanno in src-tauri\resources)
+cmd //c "scripts\build-windows-installer.cmd"
 
 # test del motore e dell'app
 cmd //c "scripts\cargo-msvc.cmd test --lib --manifest-path src-tauri\Cargo.toml"

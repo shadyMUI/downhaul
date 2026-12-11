@@ -26,6 +26,7 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "shadyMUI",
     "targets": ["nsis", "msi"],
     "icon": [
       "icons/32x32.png",

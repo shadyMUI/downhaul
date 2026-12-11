@@ -19,7 +19,7 @@ Sito: <https://shadymui.github.io/downhaul/>
 ## Cosa non fa
 
 - Non scarica contenuti protetti da DRM (Netflix, Prime Video, Spotify e simili).
-- Non ha ancora il supporto ai cookie, quindi TikTok, Reddit e i video privati spesso chiedono il login.
+- Quando un sito chiede il login, legge i cookie del browser (Brave, Firefox, Chrome o Edge). Apri il sito nel browser e accedi prima di scaricare.
 
 ## Struttura
 

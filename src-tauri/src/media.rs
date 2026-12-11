@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use downhaul_core::engine::Engine;
@@ -283,11 +283,47 @@ fn js_runtime(command: &mut Command, binary: &std::path::Path) {
     }
 }
 
-/// The `--dump-single-json` reply for a link.
-async fn read(url: &str) -> Result<String, String> {
-    let binary = binary().await?;
-    let mut command = Command::new(&binary);
-    js_runtime(&mut command, &binary);
+/// Browsers tried, in order, when a site asks for a login.
+const COOKIE_SOURCES: &[&str] = &["brave", "firefox", "chrome", "edge"];
+
+/// Browser that had the cookies for a link, by URL.
+static COOKIE_BROWSERS: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new();
+
+fn cookie_browsers() -> &'static Mutex<HashMap<String, String>> {
+    COOKIE_BROWSERS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn remember_cookie_browser(url: &str, browser: &str) {
+    if let Ok(mut browsers) = cookie_browsers().lock() {
+        browsers.insert(url.to_string(), browser.to_string());
+    }
+}
+
+fn cookie_browser(url: &str) -> Option<String> {
+    cookie_browsers()
+        .lock()
+        .ok()
+        .and_then(|browsers| browsers.get(url).cloned())
+}
+
+/// True when yt-dlp says the site wants an account.
+fn needs_cookies(error: &str) -> bool {
+    let text = error.to_ascii_lowercase();
+    ["cookie", "login", "log in", "sign in", "authentication"]
+        .iter()
+        .any(|word| text.contains(word))
+}
+
+async fn read_with(
+    binary: &std::path::Path,
+    url: &str,
+    cookies_from: Option<&str>,
+) -> Result<String, String> {
+    let mut command = Command::new(binary);
+    js_runtime(&mut command, binary);
+    if let Some(browser) = cookies_from {
+        command.arg("--cookies-from-browser").arg(browser);
+    }
     no_window(&mut command);
     command
         .arg("--dump-single-json")
@@ -306,6 +342,29 @@ async fn read(url: &str) -> Result<String, String> {
         ));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// The `--dump-single-json` reply for a link.
+///
+/// A site that asks for a login gets one more try with the cookies of a
+/// browser where the user is signed in.
+async fn read(url: &str) -> Result<String, String> {
+    let binary = binary().await?;
+    match read_with(&binary, url, None).await {
+        Ok(text) => Ok(text),
+        Err(error) if needs_cookies(&error) => {
+            for browser in COOKIE_SOURCES {
+                if let Ok(text) = read_with(&binary, url, Some(browser)).await {
+                    remember_cookie_browser(url, browser);
+                    return Ok(text);
+                }
+            }
+            Err(format!(
+                "{error}. Nessun browser ha una sessione valida: apri il sito nel browser, accedi e riprova."
+            ))
+        }
+        Err(error) => Err(error),
+    }
 }
 
 /// The metadata of a link, read once and shared with the next callers.
@@ -593,6 +652,9 @@ async fn run(
 
     let mut command = Command::new(&binary);
     js_runtime(&mut command, &binary);
+    if let Some(browser) = cookie_browser(&task.url) {
+        command.arg("--cookies-from-browser").arg(browser);
+    }
     no_window(&mut command);
     command
         .arg("-f")

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Downhaul</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="icon.png" />
+  </head>
+  <body>
+    <header class="top">
+      <img class="logo" src="icon.png" alt="" width="32" height="32" />
+      <div class="brand">
+        <h1>Downhaul</h1>
+        <p class="tag">File e video, in parallelo</p>
+      </div>
+
+      <div class="segmented" role="group" aria-label="Tema">
+        <button type="button" data-theme-choice="auto" title="Segui il sistema" aria-label="Segui il sistema">◐</button>
+        <button type="button" data-theme-choice="light" title="Chiaro" aria-label="Tema chiaro">☀</button>
+        <button type="button" data-theme-choice="dark" title="Scuro" aria-label="Tema scuro">☾</button>
+      </div>
+      <span id="version" class="version"></span>
+    </header>
+
+    <main>
+      <section class="stats" aria-label="Riepilogo">
+        <div class="stat">
+          <span class="stat-value" id="stat-active">0</span>
+          <span class="stat-label">attivi</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-speed">0 B/s</span>
+          <span class="stat-label">velocità</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-done">0</span>
+          <span class="stat-label">completati</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">in tutto</span>
+        </div>
+      </section>
+
+      <form id="add-form" class="add" autocomplete="off">
+        <input
+          id="url"
+          class="url"
+          type="text"
+          inputmode="url"
+          spellcheck="false"
+          placeholder="Incolla un link"
+          aria-label="Link da scaricare"
+        />
+        <button id="add-button" class="primary" type="submit">Scarica</button>
+      </form>
+      <details id="quality" class="quality">
+        <summary>
+          Qualità
+          <span id="quality-summary" class="quality-value">Massima</span>
+        </summary>
+        <div class="quality-body">
+          <div class="quality-row">
+            <label class="quality-field">
+              <span>Video</span>
+              <select id="video-choice">
+                <option value="">Massima (qualità reale del video)</option>
+              </select>
+            </label>
+            <label class="quality-field">
+              <span>Audio</span>
+              <select id="audio-choice">
+                <option value="">Migliore disponibile</option>
+              </select>
+            </label>
+          </div>
+          <label class="quality-check">
+            <input type="checkbox" id="audio-only" />
+            <span>Solo audio</span>
+          </label>
+          <div id="audio-options" class="quality-row" hidden>
+            <label class="quality-field">
+              <span>Formato</span>
+              <select id="audio-format">
+                <option value="mp3">MP3</option>
+                <option value="m4a">M4A</option>
+                <option value="opus">Opus</option>
+                <option value="wav">WAV</option>
+              </select>
+            </label>
+            <label class="quality-field">
+              <span>Bitrate</span>
+              <select id="audio-bitrate">
+                <option value="">Migliore</option>
+                <option value="320K">320 kbps</option>
+                <option value="256K">256 kbps</option>
+                <option value="192K">192 kbps</option>
+                <option value="128K">128 kbps</option>
+                <option value="96K">96 kbps</option>
+              </select>
+            </label>
+          </div>
+          <div class="quality-row">
+            <button type="button" id="read-formats" class="ghost">Leggi i formati del link</button>
+            <span id="formats-status" class="quality-note"></span>
+          </div>
+        </div>
+      </details>
+
+      <p id="message" class="message" role="status">Pronto.</p>
+
+      <section class="queue">
+        <div class="queue-head">
+          <h2>Coda</h2>
+          <span id="summary" class="summary"></span>
+        </div>
+        <ul id="list" class="list"></ul>
+        <p id="empty" class="empty">Nessun download. Incolla un link qui sopra.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <span id="status">connesso</span>
+      <span class="spacer"></span>
+      <span class="folder">Salva in Download</span>
+    </footer>
+
+    <script src="main.js"></script>
+  </body>
+</html>

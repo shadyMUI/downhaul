@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = ["crates/downhaul-core", "crates/downhaul"]
+exclude = ["src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+license = "MIT"
+authors = ["Downhaul contributors"]
+repository = "https://github.com/shadyMUI/universaldownloader"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync", "time", "process"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "stream", "json", "charset"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+futures-util = "0.3"
+sha2 = "0.10"
+url = "2"
+bytes = "1"
+downhaul-core = { path = "crates/downhaul-core", version = "0.1.0" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

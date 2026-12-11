@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">"Downhaul"</string>
+    <string name="notification_channel">"Download"</string>
+    <string name="main_activity_title">"Downhaul"</string>
+</resources>

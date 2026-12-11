@@ -1,0 +1,13 @@
+{
+  "name": "downhaul",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Build tooling for the Tauri app. The frontend in ui/ needs no framework.",
+  "scripts": {
+    "tauri": "tauri",
+    "android": "tauri android build --debug --apk --target aarch64"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

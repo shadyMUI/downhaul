@@ -1,0 +1,11 @@
+/target
+**/target
+node_modules
+dist
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.part
+.DS_Store
+src-tauri/target
+src-tauri/gen/schemas
